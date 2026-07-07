@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#0F6E56"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="건강 관리"/>
+<link rel="manifest" href="./manifest.json"/>
+<link rel="apple-touch-icon" href="./icon-192.png"/>
+<title>건강 관리</title>
+<style>
+:root{--green:#0F6E56;--green-light:#E1F5EE;--green-dark:#085041;--purple:#534AB7;--purple-light:#EEEDFE;--orange:#BA7517;--red:#993C1D;--blue:#185FA5;--bg:#f1efea;--card:#ffffff;--border:#e5e2da;--border-strong:#c8c4bc;--text:#1a1915;--text2:#4a4740;--muted:#8a8680;--surface1:#f8f7f5;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:hidden;}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative;}
+.screen{display:none;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.screen.on{display:block;}
+.pb{padding-bottom:76px;}
+.topbar{background:var(--card);padding:env(safe-area-inset-top,12px) 18px 13px;border-bottom:.5px solid var(--border);display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10;}
+.topbar h1{font-size:22px;font-weight:600;color:var(--text);}
+.topbar h2{font-size:20px;font-weight:500;color:var(--text);}
+.topbar .sub{font-size:15px;color:var(--muted);margin-top:2px;}
+.bk{font-size:30px;color:var(--text2);background:none;border:none;cursor:pointer;line-height:1;padding:0 4px 0 0;flex-shrink:0;}
+.tabbar{background:var(--card);border-top:.5px solid var(--border);display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));position:sticky;bottom:0;z-index:10;flex-shrink:0;}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;cursor:pointer;padding:2px 0;}
+.tab .ti{font-size:22px;color:var(--muted);}
+.tab span{font-size:11px;color:var(--muted);}
+.tab.on .ti,.tab.on span{color:var(--green);}
+.sec{padding:14px 15px;}
+.slbl{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:9px;}
+.card{background:var(--card);border:.5px solid var(--border);border-radius:16px;margin-bottom:12px;overflow:hidden;}
+.sv-btn{width:100%;padding:17px;background:var(--green);color:white;border:none;border-radius:16px;font-size:18px;font-weight:600;cursor:pointer;font-family:inherit;}
+.sv-btn:disabled{background:var(--border-strong);color:var(--muted);}
+.sv-btn:active{opacity:.85;}
+.add-row{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;background:var(--card);border:.5px dashed var(--border-strong);border-radius:14px;color:var(--muted);font-size:15px;cursor:pointer;font-family:inherit;}
+/* 홈 대시보드 */
+.dash-wrap{padding:14px 14px 20px;}
+.date-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.date-lbl{font-size:19px;font-weight:500;color:var(--text);}
+.today-chip{font-size:13px;color:#185FA5;background:#E6F1FB;padding:5px 13px;border-radius:20px;font-weight:500;}
+.kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.kpi{background:var(--surface1);border-radius:14px;padding:15px;}
+.kpi-lbl{font-size:14px;color:var(--muted);margin-bottom:5px;}
+.kpi-val{font-size:30px;font-weight:500;color:var(--text);line-height:1;}
+.kpi-unit{font-size:13px;color:var(--muted);margin-left:3px;}
+.kpi-sub{font-size:14px;margin-top:5px;font-weight:500;}
+.chart-card{background:var(--card);border:.5px solid var(--border);border-radius:16px;padding:16px 14px 12px;margin-bottom:12px;}
+.chart-title{font-size:16px;font-weight:500;color:var(--text2);margin-bottom:12px;}
+.legend-row{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.chart-wrap{position:relative;width:100%;height:200px;}
+.slot-list{display:flex;flex-direction:column;gap:6px;}
+.slot-row{display:flex;align-items:center;padding:13px 14px;background:var(--surface1);border-radius:12px;gap:12px;}
+.slot-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+.slot-name{font-size:15px;color:var(--text2);flex:1;}
+.slot-val{font-size:19px;font-weight:500;}
+.slot-badge{font-size:12px;padding:3px 10px;border-radius:20px;font-weight:500;white-space:nowrap;}
+.slot-empty{font-size:14px;color:var(--muted);}
+.ok{color:#0F6E56;}.warn{color:#854F0B;}.hi{color:#712B13;}.lo{color:#185FA5;}
+.fabs{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom,0px));right:16px;display:flex;flex-direction:column;gap:9px;align-items:flex-end;z-index:20;max-width:430px;}
+.fab{background:var(--green);color:white;border:none;border-radius:26px;padding:13px 20px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;cursor:pointer;font-family:inherit;box-shadow:0 2px 12px rgba(0,0,0,.15);white-space:nowrap;}
+.fab:active{opacity:.85;}
+/* 혈당 */
+.ts-body{padding:14px;}
+.meal-sec{margin-bottom:14px;}
+.meal-ttl{font-size:16px;font-weight:600;color:var(--muted);margin-bottom:8px;padding-left:2px;}
+.ts-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.ts-btn{background:var(--card);border:.5px solid var(--border);border-radius:14px;padding:16px 12px;cursor:pointer;text-align:left;font-family:inherit;position:relative;}
+.ts-btn:active{background:var(--surface1);}
+.ts-btn .tbn{font-size:16px;font-weight:600;color:var(--text);}
+.ts-btn .tbh{font-size:12px;color:var(--muted);margin-top:3px;}
+.ts-btn .tbv{position:absolute;top:11px;right:11px;font-size:12px;font-weight:600;}
+.ts-btn.has{border-color:var(--border-strong);}
+.ni-body{padding:20px 16px;}
+.slot-badge-top{display:inline-flex;align-items:center;gap:7px;background:var(--green-light);color:var(--green);border-radius:22px;padding:7px 16px;font-size:16px;font-weight:600;margin-bottom:20px;}
+.big-wrap{background:var(--card);border:.5px solid var(--border);border-radius:18px;padding:24px 18px 14px;text-align:center;margin-bottom:12px;}
+.big-inp{font-size:64px;font-weight:500;color:var(--text);width:100%;border:none;outline:none;text-align:center;background:transparent;font-family:inherit;}
+.big-inp::placeholder{color:var(--muted);font-size:48px;}
+.inp-unit{font-size:15px;color:var(--muted);margin-top:4px;}
+.range-hint{font-size:14px;color:var(--muted);text-align:center;margin-bottom:14px;}
+.range-hint b{font-weight:600;}
+.live-st{text-align:center;font-size:18px;font-weight:600;min-height:26px;margin-bottom:14px;}
+/* 약 */
+.med-thdr{padding:9px 16px 6px;font-size:14px;font-weight:600;color:var(--muted);background:var(--surface1);border-bottom:.5px solid var(--border);}
+.med-item{display:flex;align-items:center;padding:15px 16px;gap:13px;border-bottom:.5px solid var(--border);cursor:pointer;}
+.med-item:last-child{border-bottom:none;}
+.med-item:active{background:var(--surface1);}
+.chk{width:36px;height:36px;border-radius:50%;border:2px solid var(--border-strong);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;font-size:18px;color:transparent;}
+.chk.on{background:var(--green);border-color:var(--green);color:white;}
+.mi-info{flex:1;min-width:0;}
+.mi-name{font-size:16px;font-weight:500;color:var(--text);}
+.mi-name.done{text-decoration:line-through;color:var(--muted);}
+.mi-sub{font-size:13px;color:var(--muted);margin-top:3px;}
+.mbadge{font-size:12px;padding:4px 10px;border-radius:20px;flex-shrink:0;font-weight:500;}
+.bp{background:var(--green-light);color:var(--green-dark);}
+.bi{background:var(--purple-light);color:#3C3489;}
+.empty-msg{text-align:center;padding:32px 18px;color:var(--muted);font-size:15px;line-height:1.8;}
+.prog-wrap{padding:13px 15px;}
+.prog-row{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin-bottom:7px;}
+.prog-row b{color:var(--text);font-weight:600;}
+.prog-bg{background:var(--border);border-radius:5px;height:8px;}
+.prog-fg{background:var(--green);border-radius:5px;height:8px;transition:width .3s;}
+/* 추가 주사 */
+.extra-banner{background:#FFF0F0;border:.5px solid #FFBDBD;border-radius:14px;padding:16px;margin-bottom:16px;}
+.extra-banner-title{font-size:16px;font-weight:600;color:#993C1D;margin-bottom:8px;}
+.extra-banner-desc{font-size:14px;color:var(--muted);margin-bottom:14px;line-height:1.6;}
+.unit-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.unit-inp{width:100px;padding:12px;border:.5px solid var(--border);border-radius:12px;font-size:26px;font-weight:600;font-family:inherit;background:var(--card);color:var(--text);outline:none;text-align:center;-webkit-appearance:none;}
+.unit-inp:focus{border-color:var(--green);}
+.step-col{display:flex;flex-direction:column;gap:5px;}
+.step-btn{width:38px;height:38px;border:.5px solid var(--border);border-radius:10px;background:var(--card);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text);font-family:inherit;}
+.step-btn:active{background:var(--surface1);}
+.txt-inp{width:100%;padding:14px;border:.5px solid var(--border);border-radius:12px;font-size:16px;font-family:inherit;background:var(--card);color:var(--text);outline:none;-webkit-appearance:none;}
+.txt-inp:focus{border-color:var(--green);}
+.btn-row{display:flex;gap:9px;}
+.btn-sec{flex:1;padding:13px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;border:none;}
+/* 약 관리 */
+.mg-item{background:var(--card);border:.5px solid var(--border);border-radius:14px;padding:14px 15px;margin-bottom:10px;display:flex;align-items:center;gap:12px;}
+.mg-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:24px;}
+.mg-info{flex:1;min-width:0;}
+.mg-name{font-size:15px;font-weight:600;color:var(--text);}
+.mg-sub{font-size:13px;color:var(--muted);margin-top:4px;}
+.ico-edit{font-size:20px;color:var(--muted);cursor:pointer;padding:4px;}
+.af-body{padding:16px;}
+.fg{margin-bottom:17px;}
+.fl{font-size:15px;font-weight:600;color:var(--text2);margin-bottom:8px;}
+.type-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.ty-btn{padding:13px 10px;border:.5px solid var(--border);border-radius:13px;background:var(--card);cursor:pointer;text-align:center;font-family:inherit;}
+.ty-btn .tyi{font-size:26px;margin-bottom:5px;}
+.ty-btn .tyn{font-size:14px;font-weight:600;color:var(--text);}
+.ty-btn .tyd{font-size:12px;color:var(--muted);margin-top:3px;}
+.ty-btn.on{border-color:var(--green);border-width:1.5px;background:var(--green-light);}
+.ty-btn.on .tyn{color:var(--green);}
+.time-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.tslot{padding:12px 11px;border:.5px solid var(--border);border-radius:12px;background:var(--card);cursor:pointer;font-family:inherit;text-align:left;}
+.tslot .tsn{font-size:14px;font-weight:600;color:var(--text);}
+.tslot .tsh{font-size:12px;color:var(--muted);margin-top:3px;}
+.tslot.on{border-color:var(--green);border-width:1.5px;background:var(--green-light);}
+.tslot.on .tsn{color:var(--green);}
+.hidden{display:none!important;}
+/* 알람 */
+.perm-banner{margin:13px;padding:15px 16px;background:#FFF8E7;border:.5px solid #EFD68A;border-radius:14px;display:flex;gap:11px;}
+.perm-banner p{font-size:15px;color:#7A5212;line-height:1.6;}
+.perm-btn{margin-top:10px;padding:10px 16px;background:var(--orange);color:white;border:none;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;}
+.alarm-sec-hdr{padding:10px 16px 5px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;}
+.alarm-row{display:flex;align-items:center;padding:14px 16px;gap:13px;border-bottom:.5px solid var(--border);}
+.alarm-row:last-child{border-bottom:none;}
+.alarm-icon{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.alarm-info{flex:1;min-width:0;}
+.alarm-name{font-size:15px;font-weight:600;color:var(--text);}
+.alarm-sub{font-size:13px;color:var(--muted);margin-top:2px;}
+.time-inp{margin-top:8px;padding:8px 12px;border:.5px solid var(--border);border-radius:9px;font-size:16px;font-family:inherit;background:var(--surface1);color:var(--text);outline:none;-webkit-appearance:none;}
+.time-inp:focus{border-color:var(--green);}
+.tog{width:50px;height:30px;border-radius:15px;border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;}
+.tog.on{background:var(--green);}
+.tog.off{background:var(--border-strong);}
+.tog::after{content:'';position:absolute;width:24px;height:24px;border-radius:50%;background:white;top:3px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.tog.on::after{left:23px;}
+.tog.off::after{left:3px;}
+/* 알람 팝업 */
+.alarm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;align-items:center;justify-content:center;}
+.alarm-overlay.show{display:flex;}
+.alarm-popup{background:var(--card);border-radius:22px;padding:32px 26px 26px;margin:24px;text-align:center;width:100%;max-width:360px;}
+.ap-icon{font-size:56px;margin-bottom:14px;}
+.ap-title{font-size:22px;font-weight:700;color:var(--text);margin-bottom:8px;}
+.ap-body{font-size:16px;color:var(--muted);margin-bottom:24px;line-height:1.7;white-space:pre-line;}
+.ap-dismiss{width:100%;padding:16px;background:var(--green);color:white;border:none;border-radius:14px;font-size:18px;font-weight:700;cursor:pointer;font-family:inherit;}
+/* 통계 */
+.stat-period-row{display:flex;gap:8px;padding:14px 14px 0;}
+.period-btn{flex:1;padding:10px;border:.5px solid var(--border);border-radius:10px;background:var(--card);font-size:15px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit;text-align:center;}
+.period-btn.on{background:var(--green);color:white;border-color:var(--green);}
+.stat-kpi-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 14px 0;}
+.stat-kpi{background:var(--surface1);border-radius:12px;padding:12px 10px;text-align:center;}
+.stat-kpi-lbl{font-size:12px;color:var(--muted);margin-bottom:4px;}
+.stat-kpi-val{font-size:22px;font-weight:600;color:var(--text);line-height:1;}
+.stat-kpi-unit{font-size:11px;color:var(--muted);}
+.stat-kpi-sub{font-size:12px;font-weight:500;margin-top:3px;}
+.ins-item{display:flex;align-items:center;padding:13px 15px;gap:12px;border-bottom:.5px solid var(--border);}
+.ins-item:last-child{border-bottom:none;}
+.ins-name{font-size:15px;font-weight:500;color:var(--text);flex:1;}
+.ins-cnt{font-size:13px;color:var(--muted);}
+.ins-total{font-size:16px;font-weight:600;color:var(--purple);}
+.med-stat-item{display:flex;align-items:center;padding:12px 15px;gap:12px;border-bottom:.5px solid var(--border);}
+.med-stat-item:last-child{border-bottom:none;}
+.med-stat-info{flex:1;}
+.med-stat-name{font-size:15px;font-weight:500;color:var(--text);}
+.med-stat-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.med-stat-cnt{text-align:right;}
+.med-stat-num{font-size:18px;font-weight:600;color:var(--green);}
+.med-stat-total{font-size:11px;color:var(--muted);}
+/* 속효성 인슐린 선택 칩 */
+.rapid-chips{display:flex;flex-direction:column;gap:8px;margin-bottom:13px;}
+.rapid-chip{display:flex;align-items:center;padding:13px 15px;background:var(--surface1);border:.5px solid var(--border);border-radius:13px;cursor:pointer;gap:12px;font-family:inherit;width:100%;text-align:left;}
+.rapid-chip:active{background:var(--green-light);}
+.rapid-chip.selected{background:var(--purple-light);border-color:var(--purple);border-width:1.5px;}
+.rapid-chip-name{font-size:16px;font-weight:600;color:var(--text);flex:1;}
+.rapid-chip-dose{font-size:13px;color:var(--muted);}
+.rapid-chip.selected .rapid-chip-name{color:var(--purple);}
+.rapid-chip-empty{font-size:14px;color:var(--muted);text-align:center;padding:12px 0;line-height:1.7;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ① 홈 -->
+  <div class="screen on" id="S-home">
+    <div class="topbar"><div><h1>건강 관리</h1><div class="sub" id="today-lbl"></div></div></div>
+    <div class="dash-wrap pb">
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-lbl">평균 혈당</div>
+          <div><span class="kpi-val" id="avg-val">—</span><span class="kpi-unit">mg/dL</span></div>
+          <div class="kpi-sub" id="avg-st" style="color:var(--muted);">오늘 측정 없음</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">오늘 기록</div>
+          <div><span class="kpi-val" id="cnt-val">0</span><span class="kpi-unit">/ 6</span></div>
+          <div class="kpi-sub" id="cnt-st" style="color:var(--muted);">회 측정</div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">오늘 혈당 흐름</div>
+        <div class="legend-row">
+          <div class="leg-item"><div class="leg-dot" style="background:#1D9E75;"></div>정상</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#EF9F27;"></div>주의</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#D85A30;"></div>고혈당</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#378ADD;"></div>저혈당</div>
+        </div>
+        <div class="chart-wrap"><canvas id="g-chart" aria-label="오늘 혈당 흐름 그래프"></canvas></div>
+      </div>
+      <div class="chart-card" style="padding:14px 13px;">
+        <div class="chart-title" style="margin-bottom:10px;">시간대별 수치</div>
+        <div class="slot-list" id="slot-list"></div>
+      </div>
+      <div style="height:10px;"></div>
+    </div>
+    <div class="fabs">
+      <button class="fab" onclick="go('S-gsel');setTabOnly('glucose')">💧 혈당 기록</button>
+      <button class="fab" style="background:var(--purple);" onclick="switchTab('med')">💊 약 복용 체크</button>
+    </div>
+  </div>
+
+  <!-- ② 혈당 시간대 -->
+  <div class="screen" id="S-gsel">
+    <div class="topbar"><button class="bk" onclick="switchTab('home')">‹</button><h2>언제 측정했나요?</h2></div>
+    <div class="ts-body pb">
+      <div class="meal-sec"><div class="meal-ttl">🌅 아침</div>
+        <div class="ts-row">
+          <button class="ts-btn" id="tsb-mb" onclick="goNum('mb')"><div class="tbn">아침 식전</div><div class="tbh">기상 후</div><span class="tbv" id="tsv-mb"></span></button>
+          <button class="ts-btn" id="tsb-ma" onclick="goNum('ma')"><div class="tbn">아침 식후</div><div class="tbh">식후 2시간</div><span class="tbv" id="tsv-ma"></span></button>
+        </div>
+      </div>
+      <div class="meal-sec"><div class="meal-ttl">☀️ 점심</div>
+        <div class="ts-row">
+          <button class="ts-btn" id="tsb-lb" onclick="goNum('lb')"><div class="tbn">점심 식전</div><div class="tbh">식사 전</div><span class="tbv" id="tsv-lb"></span></button>
+          <button class="ts-btn" id="tsb-la" onclick="goNum('la')"><div class="tbn">점심 식후</div><div class="tbh">식후 2시간</div><span class="tbv" id="tsv-la"></span></button>
+        </div>
+      </div>
+      <div class="meal-sec"><div class="meal-ttl">🌙 저녁</div>
+        <div class="ts-row">
+          <button class="ts-btn" id="tsb-db" onclick="goNum('db')"><div class="tbn">저녁 식전</div><div class="tbh">식사 전</div><span class="tbv" id="tsv-db"></span></button>
+          <button class="ts-btn" id="tsb-da" onclick="goNum('da')"><div class="tbn">저녁 식후</div><div class="tbh">식후 2시간</div><span class="tbv" id="tsv-da"></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ 혈당 입력 -->
+  <div class="screen" id="S-ginput">
+    <div class="topbar"><button class="bk" onclick="go('S-gsel')">‹</button><h2>혈당 수치 입력</h2></div>
+    <div class="ni-body pb">
+      <div class="slot-badge-top">⏱ <span id="slot-lbl">아침 식전</span></div>
+      <div class="big-wrap">
+        <input class="big-inp" id="g-val" type="number" placeholder="---" min="20" max="600" inputmode="numeric" oninput="onGVal()"/>
+        <div class="inp-unit">mg/dL</div>
+      </div>
+      <div class="range-hint">식전 정상: <b>80–130</b> &nbsp;·&nbsp; 식후 정상: <b>80–180</b></div>
+      <div class="live-st" id="live-st"></div>
+      <!-- 추가 인슐린 배너 -->
+      <div id="extra-insulin-banner" class="extra-banner hidden">
+        <div class="extra-banner-title">💉 추가 인슐린 주사 놓으셨나요?</div>
+        <div class="extra-banner-desc">혈당이 높아요. 속효성 인슐린을 추가로 맞으셨으면 기록해두세요.</div>
+        <!-- 등록된 속효성 인슐린 선택 -->
+        <div class="fl" style="font-size:14px;margin-bottom:8px;">어떤 주사인가요?</div>
+        <div class="rapid-chips" id="banner-rapid-chips"></div>
+        <div class="unit-row" style="margin-bottom:13px;">
+          <input class="unit-inp" id="extra-unit-inp" type="number" placeholder="0" min="1" max="50" inputmode="numeric"/>
+          <div class="step-col">
+            <button class="step-btn" onclick="stepExtraU(1)">＋</button>
+            <button class="step-btn" onclick="stepExtraU(-1)">－</button>
+          </div>
+          <span style="font-size:17px;color:var(--muted);">단위</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn-sec" onclick="skipExtra()" style="background:var(--surface1);color:var(--muted);border:.5px solid var(--border);">안 맞았어요</button>
+          <button class="btn-sec" onclick="saveExtra()" style="background:#993C1D;color:white;">기록하기</button>
+        </div>
+      </div>
+      <button class="sv-btn" id="g-sv-btn" onclick="saveGlucose()" disabled>저장하기</button>
+    </div>
+  </div>
+
+  <!-- ④ 약 복용 체크 -->
+  <div class="screen" id="S-med">
+    <div class="topbar" style="justify-content:space-between;">
+      <h2>오늘 약 복용</h2>
+      <button style="background:none;border:none;cursor:pointer;color:var(--green);font-size:15px;font-weight:600;font-family:inherit;" onclick="go('S-manage')">약 관리 ›</button>
+    </div>
+    <div class="pb">
+      <div style="margin:13px;"><div class="card"><div class="prog-wrap">
+        <div class="prog-row"><span>오늘 복용 현황</span><b id="m-prog-txt">0/0</b></div>
+        <div class="prog-bg"><div class="prog-fg" id="m-prog-fg" style="width:0%"></div></div>
+      </div></div></div>
+      <div id="med-check-wrap"></div>
+      <!-- 추가 주사 섹션 -->
+      <div style="margin:14px 13px 0;">
+        <div class="slbl" style="margin-bottom:9px;">속효성 인슐린 추가 주사</div>
+        <div class="card" style="padding:15px;">
+          <div style="font-size:14px;color:var(--muted);margin-bottom:12px;line-height:1.6;">혈당이 높을 때 추가로 맞은 인슐린을 기록해요</div>
+          <div class="fl" style="font-size:14px;margin-bottom:8px;">어떤 주사인가요?</div>
+          <div class="rapid-chips" id="med-rapid-chips"></div>
+          <div class="unit-row" style="margin-bottom:13px;">
+            <input class="unit-inp" id="extra-unit-med" type="number" placeholder="0" min="1" max="50" inputmode="numeric"/>
+            <div class="step-col">
+              <button class="step-btn" onclick="stepExtraUMed(1)">＋</button>
+              <button class="step-btn" onclick="stepExtraUMed(-1)">－</button>
+            </div>
+            <span style="font-size:17px;color:var(--muted);">단위</span>
+          </div>
+          <button id="extra-save-med-btn" onclick="saveExtraMed()" style="width:100%;padding:13px;background:var(--purple);color:white;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;">💉 추가 주사 기록하기</button>
+        </div>
+        <div id="extra-log-section" style="display:none;margin-top:12px;">
+          <div class="slbl" style="margin-bottom:8px;">오늘 추가 주사 이력</div>
+          <div class="card" id="extra-log-wrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑤ 약 관리 -->
+  <div class="screen" id="S-manage">
+    <div class="topbar"><button class="bk" onclick="go('S-med')">‹</button><h2>약 관리</h2></div>
+    <div class="sec pb">
+      <div class="slbl">등록된 약</div>
+      <div id="mg-list"></div>
+      <button class="add-row" onclick="goAddMed(null)">＋ 새 약 추가</button>
+    </div>
+  </div>
+
+  <!-- ⑥ 약 추가/수정 -->
+  <div class="screen" id="S-admed">
+    <div class="topbar"><button class="bk" onclick="go('S-manage')">‹</button><h2 id="af-title">새 약 추가</h2></div>
+    <div class="af-body pb">
+      <div class="fg"><div class="fl">약 종류</div>
+        <div class="type-row">
+          <button class="ty-btn" id="ty-pill" onclick="selType('pill')"><div class="tyi">💊</div><div class="tyn">경구약</div><div class="tyd">먹는 약</div></button>
+          <button class="ty-btn" id="ty-ins" onclick="selType('insulin')"><div class="tyi">💉</div><div class="tyn">인슐린 주사</div><div class="tyd">단위(U) 입력</div></button>
+        </div>
+      </div>
+      <div class="fg"><div class="fl">약 이름</div><input class="txt-inp" id="af-name" type="text" placeholder="예: 메트포르민" autocomplete="off"/></div>
+      <div class="fg" id="af-dose-fg"><div class="fl">용량</div><input class="txt-inp" id="af-dose" type="text" placeholder="예: 500mg, 1정" autocomplete="off"/></div>
+      <div class="fg hidden" id="af-unit-fg">
+        <div class="fl">주사 단위 (U)</div>
+        <div class="unit-row">
+          <input class="unit-inp" id="af-unit" type="number" value="10" min="1" max="100" inputmode="numeric"/>
+          <div class="step-col"><button class="step-btn" onclick="stepU(1)">＋</button><button class="step-btn" onclick="stepU(-1)">－</button></div>
+          <span style="font-size:17px;color:var(--muted);">단위</span>
+        </div>
+      </div>
+      <div class="fg"><div class="fl">복용 시간 <span style="font-size:13px;color:var(--muted);font-weight:400;">여러 개 선택 가능</span></div>
+        <div class="time-grid">
+          <button class="tslot" onclick="togTS(this,'아침 식전')"><div class="tsn">아침 식전</div><div class="tsh">기상 후</div></button>
+          <button class="tslot" onclick="togTS(this,'아침 식후')"><div class="tsn">아침 식후</div><div class="tsh">식후 30분</div></button>
+          <button class="tslot" onclick="togTS(this,'점심 식전')"><div class="tsn">점심 식전</div><div class="tsh">식사 전</div></button>
+          <button class="tslot" onclick="togTS(this,'점심 식후')"><div class="tsn">점심 식후</div><div class="tsh">식후 30분</div></button>
+          <button class="tslot" onclick="togTS(this,'저녁 식전')"><div class="tsn">저녁 식전</div><div class="tsh">식사 전</div></button>
+          <button class="tslot" onclick="togTS(this,'저녁 식후')"><div class="tsn">저녁 식후</div><div class="tsh">식후 30분</div></button>
+          <button class="tslot" onclick="togTS(this,'취침 전')"><div class="tsn">취침 전</div><div class="tsh">자기 전</div></button>
+        </div>
+      </div>
+      <button class="sv-btn" onclick="saveMed()">저장하기</button>
+    </div>
+  </div>
+
+  <!-- ⑦ 알람 설정 -->
+  <div class="screen" id="S-alarm">
+    <div class="topbar"><h2 style="margin-left:0">알람 설정</h2></div>
+    <div class="pb">
+      <div class="perm-banner" id="perm-banner" style="display:none;">
+        <div style="font-size:24px;margin-top:2px;">🔔</div>
+        <div><p>알람을 받으려면 <b>알림 권한</b>이 필요해요.<br>아래 버튼을 눌러 허용해주세요.</p>
+          <button class="perm-btn" onclick="reqPerm()">알림 권한 허용하기</button></div>
+      </div>
+      <div class="alarm-sec-hdr">혈당 측정 알림</div>
+      <div class="card" style="margin:0 13px 12px;" id="galarm-wrap"></div>
+      <div class="alarm-sec-hdr">약 복용 알림</div>
+      <div class="card" style="margin:0 13px 12px;" id="malarm-wrap"></div>
+      <p style="font-size:14px;color:var(--muted);text-align:center;padding:6px 20px 22px;line-height:1.8;">💡 홈 화면에 설치하면 화면이 꺼져도<br>알림이 울려요</p>
+    </div>
+  </div>
+
+  <!-- ⑧ 통계 -->
+  <div class="screen" id="S-stat">
+    <div class="topbar"><h2 style="margin-left:0">통계</h2></div>
+    <div class="pb">
+      <!-- 기간 선택 -->
+      <div class="stat-period-row">
+        <button class="period-btn on" id="period-7" onclick="setPeriod(7)">1주일</button>
+        <button class="period-btn" id="period-30" onclick="setPeriod(30)">1개월</button>
+      </div>
+      <!-- 요약 KPI -->
+      <div class="stat-kpi-row">
+        <div class="stat-kpi">
+          <div class="stat-kpi-lbl">평균 혈당</div>
+          <div><span class="stat-kpi-val" id="st-avg">—</span><span class="stat-kpi-unit"> mg/dL</span></div>
+          <div class="stat-kpi-sub" id="st-avg-sub" style="color:var(--muted);"></div>
+        </div>
+        <div class="stat-kpi">
+          <div class="stat-kpi-lbl">식전 평균</div>
+          <div><span class="stat-kpi-val" id="st-before">—</span><span class="stat-kpi-unit"> mg/dL</span></div>
+          <div class="stat-kpi-sub" style="color:var(--muted);font-size:11px;">정상 &lt;130</div>
+        </div>
+        <div class="stat-kpi">
+          <div class="stat-kpi-lbl">식후 평균</div>
+          <div><span class="stat-kpi-val" id="st-after">—</span><span class="stat-kpi-unit"> mg/dL</span></div>
+          <div class="stat-kpi-sub" style="color:var(--muted);font-size:11px;">정상 &lt;180</div>
+        </div>
+      </div>
+      <!-- 일별 평균 혈당 추이 -->
+      <div class="chart-card" style="margin:12px 13px 0;">
+        <div class="chart-title">일별 평균 혈당 추이</div>
+        <div class="chart-wrap" style="height:180px;"><canvas id="st-trend-chart"></canvas></div>
+      </div>
+      <!-- 식전/식후 비교 -->
+      <div class="chart-card" style="margin:10px 13px 0;">
+        <div class="chart-title">식전 / 식후 평균 비교</div>
+        <div class="chart-wrap" style="height:160px;"><canvas id="st-compare-chart"></canvas></div>
+      </div>
+      <!-- 인슐린 사용량 -->
+      <div style="margin:10px 13px 0;">
+        <div class="slbl" style="margin-bottom:8px;">인슐린 총 사용량</div>
+        <div class="card" id="st-insulin-wrap">
+          <div class="empty-msg" style="padding:20px;">기록된 인슐린 데이터가 없어요</div>
+        </div>
+      </div>
+      <!-- 약 종류별 복용 현황 -->
+      <div style="margin:10px 13px 0;">
+        <div class="slbl" style="margin-bottom:8px;">약 종류별 복용 현황</div>
+        <div class="card" id="st-med-wrap">
+          <div class="empty-msg" style="padding:20px;">기록된 복용 데이터가 없어요</div>
+        </div>
+      </div>
+      <!-- 데이터 백업/복원 -->
+      <div style="margin:10px 13px 20px;">
+        <div class="slbl" style="margin-bottom:8px;">데이터 백업 / 복원</div>
+        <div class="card" style="padding:16px;">
+          <p style="font-size:14px;color:var(--muted);margin-bottom:14px;line-height:1.7;">모든 기록을 파일로 저장하거나 백업 파일을 불러올 수 있어요. 폰을 바꾸거나 앱을 재설치할 때 사용하세요.</p>
+          <button onclick="exportData()" style="width:100%;padding:14px;background:var(--green);color:white;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;margin-bottom:10px;">💾 백업 파일 저장하기</button>
+          <label style="display:block;width:100%;padding:14px;background:var(--surface1);color:var(--text2);border:.5px solid var(--border);border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;text-align:center;">
+            📂 백업 파일 불러오기
+            <input type="file" accept=".json" onchange="importData(event)" style="display:none;"/>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 알람 팝업 -->
+  <div class="alarm-overlay" id="alarm-overlay">
+    <div class="alarm-popup">
+      <div class="ap-icon" id="ap-icon">💊</div>
+      <div class="ap-title" id="ap-title">약 복용 시간이에요!</div>
+      <div class="ap-body" id="ap-body"></div>
+      <button class="ap-dismiss" onclick="dismissAlarm()">확인했어요 ✓</button>
+    </div>
+  </div>
+
+  <!-- 탭바 -->
+  <div class="tabbar">
+    <button class="tab on" id="tab-home" onclick="switchTab('home')"><span class="ti">🏠</span><span>홈</span></button>
+    <button class="tab" id="tab-glucose" onclick="switchTab('glucose')"><span class="ti">💧</span><span>혈당</span></button>
+    <button class="tab" id="tab-med" onclick="switchTab('med')"><span class="ti">💊</span><span>약 복용</span></button>
+    <button class="tab" id="tab-alarm" onclick="switchTab('alarm')"><span class="ti">🔔</span><span>알람</span></button>
+    <button class="tab" id="tab-stat" onclick="switchTab('stat')"><span class="ti">📊</span><span>통계</span></button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ── 상수 ──
+const SLOTS_META=[{key:'mb',label:'아침 식전',before:true},{key:'ma',label:'아침 식후',before:false},{key:'lb',label:'점심 식전',before:true},{key:'la',label:'점심 식후',before:false},{key:'db',label:'저녁 식전',before:true},{key:'da',label:'저녁 식후',before:false}];
+const SLOT_ORDER=['아침 식전','아침 식후','점심 식전','점심 식후','저녁 식전','저녁 식후','취침 전'];
+const DEF_TIMES={'아침 식전':'07:20','아침 식후':'08:30','점심 식전':'12:00','점심 식후':'13:30','저녁 식전':'18:00','저녁 식후':'19:30','취침 전':'21:30'};
+
+// ── 스토리지 ──
+function load(k,def){try{return JSON.parse(localStorage.getItem(k))??def;}catch{return def;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+
+// ── 상태 ──
+let gData=load('gData',{});
+let meds=load('meds',[{id:1,type:'pill',name:'메트포르민',dose:'500mg',unit:null,times:['아침 식후','저녁 식후']},{id:2,type:'insulin',name:'란투스',dose:null,unit:10,times:['아침 식전']}]);
+let checked=load('checked',{});
+let gAlarms=load('gAlarms',[{id:'ga1',label:'아침 혈당 측정',icon:'🩸',time:'07:20',on:true},{id:'ga2',label:'점심 혈당 측정',icon:'🩸',time:'12:00',on:true},{id:'ga3',label:'저녁 혈당 측정',icon:'🩸',time:'18:00',on:false},{id:'ga4',label:'취침 전 혈당 측정',icon:'🩸',time:'21:30',on:false}]);
+let mAlarms=load('mAlarms',[]);
+let extraLogs=load('extraLogs',[]);
+// 날짜별 히스토리: {YYYY-MM-DD: {gData:{}, checked:{}, extraLogs:[]}}
+let history=load('history',{});
+let editId=null,selType_=null,selTimes=[],nid=load('nid',20),curSlot=null,alarmTmrs=[],notifPerm='default',chartInst=null,trendChartInst=null,compareChartInst=null,statPeriod=7;
+
+// ── 날짜 처리 ──
+function dateStr(d){const dt=d||new Date();return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');}
+const TODAY=dateStr();
+if(load('lastDay','')!==TODAY){
+  // 어제 데이터 히스토리에 저장
+  const yd=load('lastDay','');
+  if(yd){history[yd]={gData:load('gData',{}),checked:load('checked',{}),extraLogs:load('extraLogs',[])};save('history',history);}
+  gData={};checked={};extraLogs=[];
+  save('gData',gData);save('checked',checked);save('extraLogs',extraLogs);save('lastDay',TODAY);
+}
+
+const now2=new Date();
+const D=['일','월','화','수','목','금','토'];
+document.getElementById('today-lbl').textContent=`${now2.getMonth()+1}월 ${now2.getDate()}일 (${D[now2.getDay()]})`;
+
+// ── 혈당 상태 ──
+function getSt(v,before){
+  if(v<70)return{lbl:'저혈당',cls:'lo',color:'#185FA5',dot:'#378ADD'};
+  if(v<=(before?130:180))return{lbl:'정상',cls:'ok',color:'#0F6E56',dot:'#1D9E75'};
+  if(v<=(before?160:220))return{lbl:'주의',cls:'warn',color:'#854F0B',dot:'#EF9F27'};
+  return{lbl:'고혈당',cls:'hi',color:'#712B13',dot:'#D85A30'};
+}
+
+// ── 화면 전환 ──
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');window.scrollTo(0,0);}
+function setTabOnly(name){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById('tab-'+name).classList.add('on');}
+function switchTab(name){
+  setTabOnly(name);
+  if(name==='home'){updateHome();go('S-home');}
+  else if(name==='glucose'){updateTsBtns();go('S-gsel');}
+  else if(name==='med'){renderMedCheck();renderExtraLog();renderRapidChips('med-rapid-chips',()=>selectedRapidNameMed,selectRapidMed);go('S-med');}
+  else if(name==='alarm'){renderAlarm();go('S-alarm');}
+  else if(name==='stat'){renderStat();go('S-stat');}
+}
+
+// ── 홈 ──
+function updateHome(){
+  const filled=SLOTS_META.filter(s=>gData[s.key]!=null);
+  const avg=filled.length?Math.round(filled.reduce((s,m)=>s+gData[m.key],0)/filled.length):null;
+  if(avg!==null){const st=getSt(avg,true);document.getElementById('avg-val').textContent=avg;document.getElementById('avg-st').textContent=st.lbl;document.getElementById('avg-st').className='kpi-sub '+st.cls;}
+  else{document.getElementById('avg-val').textContent='—';document.getElementById('avg-st').textContent='오늘 측정 없음';document.getElementById('avg-st').className='kpi-sub';document.getElementById('avg-st').style.color='var(--muted)';}
+  document.getElementById('cnt-val').textContent=filled.length;
+  if(filled.length>=4){document.getElementById('cnt-st').textContent='충분해요 ✓';document.getElementById('cnt-st').style.color='#0F6E56';}
+  else{document.getElementById('cnt-st').textContent='회 측정';document.getElementById('cnt-st').style.color='var(--muted)';}
+  document.getElementById('slot-list').innerHTML=SLOTS_META.map(s=>{
+    const v=gData[s.key];
+    if(v==null)return`<div class="slot-row"><div class="slot-dot" style="background:var(--border);"></div><span class="slot-name">${s.label}</span><span class="slot-empty">미측정</span></div>`;
+    const st=getSt(v,s.before);
+    return`<div class="slot-row"><div class="slot-dot" style="background:${st.dot};"></div><span class="slot-name">${s.label}</span><span class="slot-val ${st.cls}">${v}</span><span class="slot-badge" style="background:${st.dot}22;color:${st.color};">${st.lbl}</span></div>`;
+  }).join('');
+  renderChart();updHomeProg();
+}
+function renderChart(){
+  const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
+  const gc=isDark?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.07)';
+  const tc=isDark?'#888':'#888';
+  if(chartInst){chartInst.destroy();chartInst=null;}
+  chartInst=new Chart(document.getElementById('g-chart'),{type:'line',data:{labels:SLOTS_META.map(s=>s.label),datasets:[
+    {label:'상한',data:SLOTS_META.map(s=>s.before?130:180),borderColor:'rgba(29,158,117,0.3)',borderWidth:1.5,borderDash:[5,4],pointRadius:0,fill:false,tension:0,order:2},
+    {label:'하한',data:SLOTS_META.map(()=>80),borderColor:'rgba(29,158,117,0.3)',borderWidth:1.5,borderDash:[5,4],pointRadius:0,backgroundColor:'rgba(29,158,117,0.07)',fill:'-1',tension:0,order:2},
+    {label:'혈당',data:SLOTS_META.map(s=>gData[s.key]??null),borderColor:isDark?'#5DCAA5':'#0F6E56',borderWidth:3,pointBackgroundColor:SLOTS_META.map(s=>{const v=gData[s.key];return v!=null?getSt(v,s.before).dot:'rgba(0,0,0,0)';}),pointBorderColor:'#fff',pointBorderWidth:2.5,pointRadius:SLOTS_META.map(s=>gData[s.key]!=null?7:0),pointHoverRadius:9,tension:0.35,spanGaps:true,order:1}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{titleFont:{size:14},bodyFont:{size:13},padding:10,callbacks:{label(ctx){if(ctx.datasetIndex!==2)return null;const v=ctx.raw;if(v===null)return'미측정';return`${v} mg/dL · ${getSt(v,SLOTS_META[ctx.dataIndex].before).lbl}`;},title(i){return i[0].label;}},filter(i){return i.datasetIndex===2;}}},scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:12},callback(v,i){const l=SLOTS_META[i].label;return[l.split(' ')[0],l.split(' ')[1]];},maxRotation:0,autoSkip:false}},y:{min:50,max:350,grid:{color:gc},ticks:{color:tc,font:{size:12},stepSize:50},border:{dash:[3,3]}}}}});
+}
+function updHomeProg(){
+  const total=meds.reduce((s,m)=>s+m.times.length,0);
+  const done=Object.keys(checked).filter(k=>checked[k]).length;
+  document.getElementById('h-prog-txt')&&(document.getElementById('h-prog-txt').textContent=done+'/'+total);
+  document.getElementById('h-prog-fg')&&(document.getElementById('h-prog-fg').style.width=total?Math.round(done/total*100)+'%':'0%');
+}
+
+// ── 혈당 입력 ──
+function updateTsBtns(){
+  SLOTS_META.forEach(s=>{
+    const bv=document.getElementById('tsv-'+s.key),btn=document.getElementById('tsb-'+s.key);if(!bv||!btn)return;
+    if(gData[s.key]!=null){const st=getSt(gData[s.key],s.before);bv.textContent=gData[s.key]+' mg/dL';bv.style.color=st.dot;btn.classList.add('has');}
+    else{bv.textContent='';btn.classList.remove('has');}
+  });
+}
+function goNum(slot){
+  curSlot=slot;document.getElementById('slot-lbl').textContent=SLOTS_META.find(s=>s.key===slot).label;
+  const inp=document.getElementById('g-val');inp.value=gData[slot]!=null?gData[slot]:'';
+  document.getElementById('live-st').textContent='';document.getElementById('g-sv-btn').disabled=!inp.value;
+  document.getElementById('extra-insulin-banner').classList.add('hidden');
+  document.getElementById('g-sv-btn').style.display='';
+  onGVal();go('S-ginput');setTimeout(()=>inp.focus(),120);
+}
+function onGVal(){
+  const v=parseInt(document.getElementById('g-val').value);
+  const lv=document.getElementById('live-st'),btn=document.getElementById('g-sv-btn');
+  if(!v||v<20||v>600){lv.textContent='';lv.style.color='';btn.disabled=true;return;}
+  btn.disabled=false;
+  const sm=SLOTS_META.find(s=>s.key===curSlot);
+  const st=getSt(v,sm?.before??true);lv.textContent=st.lbl;lv.style.color=st.color;
+}
+function saveGlucose(){
+  const v=parseInt(document.getElementById('g-val').value);if(!v||v<20||v>600)return;
+  gData[curSlot]=v;save('gData',gData);
+  // 히스토리 오늘치 실시간 저장
+  history[TODAY]={gData:{...gData},checked:{...checked},extraLogs:[...extraLogs]};save('history',history);
+  updateHome();updateTsBtns();
+  const hasInsulin=meds.some(m=>m.type==='insulin');
+  const banner=document.getElementById('extra-insulin-banner');
+  if(v>=180&&hasInsulin){
+    selectedRapidName='';
+    document.getElementById('extra-unit-inp').value='';
+    renderRapidChips('banner-rapid-chips',()=>selectedRapidName,selectRapidBanner);
+    banner.classList.remove('hidden');
+    document.getElementById('g-sv-btn').style.display='none';
+  }else{
+    banner.classList.add('hidden');
+    const btn=document.getElementById('g-sv-btn');
+    btn.textContent='저장됨 ✓';btn.style.background='#1D9E75';btn.style.display='';
+    setTimeout(()=>{btn.textContent='저장하기';btn.style.background='';go('S-gsel');},700);
+  }
+}
+function skipExtra(){
+  document.getElementById('extra-insulin-banner').classList.add('hidden');
+  const btn=document.getElementById('g-sv-btn');
+  btn.textContent='저장됨 ✓';btn.style.background='#1D9E75';btn.style.display='';
+  setTimeout(()=>{btn.textContent='저장하기';btn.style.background='';go('S-gsel');},700);
+}
+function saveExtra(){
+  const u=parseInt(document.getElementById('extra-unit-inp').value);
+  if(!selectedRapidName){alert('주사 종류를 선택해주세요');return;}
+  if(!u||u<1){alert('단위를 입력해주세요');return;}
+  const name=selectedRapidName;
+  addExtraLog(name,u);
+  document.getElementById('extra-insulin-banner').classList.add('hidden');
+  const btn=document.getElementById('g-sv-btn');
+  btn.textContent='저장됨 ✓';btn.style.background='#1D9E75';btn.style.display='';
+  setTimeout(()=>{btn.textContent='저장하기';btn.style.background='';go('S-gsel');},700);
+}
+function stepExtraU(d){const inp=document.getElementById('extra-unit-inp');inp.value=Math.max(1,Math.min(50,(parseInt(inp.value)||0)+d));}
+
+// ── 속효성 인슐린 칩 렌더링 ──
+let selectedRapidName=''; // 배너용
+let selectedRapidNameMed=''; // 약 복용 탭용
+
+function getRapidInsulins(){
+  return meds.filter(m=>m.type==='insulin');
+}
+
+function renderRapidChips(containerId, selectedRef, onSelect){
+  const wrap=document.getElementById(containerId);
+  const rapids=getRapidInsulins();
+  if(!rapids.length){
+    wrap.innerHTML=`<div class="rapid-chip-empty">등록된 인슐린이 없어요<br><span style="font-size:12px;">약 관리에서 먼저 추가해주세요</span></div>`;
+    return;
+  }
+  wrap.innerHTML=rapids.map(m=>`
+    <button class="rapid-chip${selectedRef()===m.name?' selected':''}" onclick="(${onSelect.toString()})('${m.name}','${m.unit}')">
+      <span style="font-size:22px;">💉</span>
+      <span class="rapid-chip-name">${m.name}</span>
+      <span class="rapid-chip-dose">${m.unit}단위</span>
+    </button>`).join('');
+}
+
+function selectRapidBanner(name, unit){
+  selectedRapidName=name;
+  document.getElementById('extra-unit-inp').value=unit;
+  renderRapidChips('banner-rapid-chips',()=>selectedRapidName,selectRapidBanner);
+}
+function selectRapidMed(name, unit){
+  selectedRapidNameMed=name;
+  document.getElementById('extra-unit-med').value=unit;
+  renderRapidChips('med-rapid-chips',()=>selectedRapidNameMed,selectRapidMed);
+}
+
+// ── 추가 주사 이력 ──
+function addExtraLog(name,unit){
+  const n=new Date();const h=n.getHours(),m=String(n.getMinutes()).padStart(2,'0');
+  const ampm=h<12?'오전':'오후';const h12=h%12||12;
+  extraLogs.push({name,unit,time:`${ampm} ${h12}:${m}`});
+  save('extraLogs',extraLogs);
+  history[TODAY]={gData:{...gData},checked:{...checked},extraLogs:[...extraLogs]};save('history',history);
+  renderExtraLog();
+}
+function renderExtraLog(){
+  const sec=document.getElementById('extra-log-section');
+  const wrap=document.getElementById('extra-log-wrap');
+  if(!extraLogs.length){sec.style.display='none';return;}
+  sec.style.display='block';
+  wrap.innerHTML=extraLogs.map((l,i)=>`
+    <div class="alarm-row" style="padding:13px 15px;">
+      <div style="font-size:24px;">💉</div>
+      <div style="flex:1;">
+        <div style="font-size:16px;font-weight:600;color:var(--text);">${l.name} ${l.unit}단위</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px;">${l.time}</div>
+      </div>
+      <button onclick="deleteExtraLog(${i})" style="background:none;border:none;font-size:20px;cursor:pointer;padding:4px;color:var(--muted);" aria-label="삭제">🗑️</button>
+    </div>`).join('');
+}
+function deleteExtraLog(i){
+  if(!confirm('이 기록을 삭제할까요?'))return;
+  extraLogs.splice(i,1);
+  save('extraLogs',extraLogs);
+  history[TODAY]={gData:{...gData},checked:{...checked},extraLogs:[...extraLogs]};save('history',history);
+  renderExtraLog();
+}
+function stepExtraUMed(d){const inp=document.getElementById('extra-unit-med');inp.value=Math.max(1,Math.min(50,(parseInt(inp.value)||0)+d));}
+function saveExtraMed(){
+  if(!selectedRapidNameMed){alert('주사 종류를 선택해주세요');return;}
+  const u=parseInt(document.getElementById('extra-unit-med').value);
+  if(!u||u<1){alert('단위를 입력해주세요');return;}
+  addExtraLog(selectedRapidNameMed,u);
+  selectedRapidNameMed='';
+  document.getElementById('extra-unit-med').value='';
+  renderRapidChips('med-rapid-chips',()=>selectedRapidNameMed,selectRapidMed);
+  const btn=document.getElementById('extra-save-med-btn');
+  btn.textContent='기록됨 ✓';btn.style.background='#1D9E75';
+  setTimeout(()=>{btn.textContent='💉 추가 주사 기록하기';btn.style.background='var(--purple)';},900);
+}
+
+// ── 약 복용 체크 ──
+function renderMedCheck(){
+  const wrap=document.getElementById('med-check-wrap');
+  if(!meds.length){wrap.innerHTML='<div class="empty-msg">등록된 약이 없어요<br><span style="font-size:13px;">약 관리에서 추가해보세요</span></div>';updMedProg();return;}
+  let html='';
+  SLOT_ORDER.forEach(slot=>{
+    const list=meds.filter(m=>m.times.includes(slot));if(!list.length)return;
+    html+=`<div class="med-thdr">${slot}</div>`;
+    list.forEach(m=>{
+      const key=m.id+'-'+slot,done=!!checked[key];
+      const sub=m.type==='insulin'?m.unit+'단위':(m.dose||'');
+      html+=`<div class="med-item" onclick="togChk('${key}')"><div class="chk${done?' on':''}">✓</div><div class="mi-info"><div class="mi-name${done?' done':''}">${m.type==='insulin'?'💉':'💊'} ${m.name}</div>${sub?`<div class="mi-sub">${sub}</div>`:''}</div><span class="mbadge ${m.type==='insulin'?'bi':'bp'}">${m.type==='insulin'?'인슐린':'경구약'}</span></div>`;
+    });
+  });
+  wrap.innerHTML=`<div class="card" style="margin:0 13px;">${html}</div>`;
+  updMedProg();
+}
+function togChk(key){
+  checked[key]=!checked[key];save('checked',checked);
+  history[TODAY]={gData:{...gData},checked:{...checked},extraLogs:[...extraLogs]};save('history',history);
+  renderMedCheck();updHomeProg();
+}
+function updMedProg(){
+  const total=meds.reduce((s,m)=>s+m.times.length,0);
+  const done=Object.keys(checked).filter(k=>checked[k]).length;
+  document.getElementById('m-prog-txt').textContent=done+'/'+total;
+  document.getElementById('m-prog-fg').style.width=total?Math.round(done/total*100)+'%':'0%';
+}
+
+// ── 약 관리 ──
+function renderManage(){
+  const el=document.getElementById('mg-list');
+  if(!meds.length){el.innerHTML='<div class="empty-msg">등록된 약이 없어요</div>';return;}
+  el.innerHTML=meds.map(m=>`<div class="mg-item"><div class="mg-icon" style="background:${m.type==='insulin'?'var(--purple-light)':'var(--green-light)'};">${m.type==='insulin'?'💉':'💊'}</div><div class="mg-info"><div class="mg-name">${m.name} <span style="font-size:13px;font-weight:400;color:var(--muted);">${m.type==='insulin'?m.unit+'단위':(m.dose||'')}</span></div><div class="mg-sub">${m.times.join(' · ')}</div></div><span class="ico-edit" onclick="goAddMed(${m.id})">✏️</span></div>`).join('');
+}
+function goAddMed(id){
+  editId=id;selType_=null;selTimes=[];
+  document.querySelectorAll('.ty-btn').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.tslot').forEach(b=>b.classList.remove('on'));
+  document.getElementById('af-name').value='';document.getElementById('af-dose').value='';document.getElementById('af-unit').value='10';
+  document.getElementById('af-dose-fg').classList.remove('hidden');document.getElementById('af-unit-fg').classList.add('hidden');
+  if(id){
+    const m=meds.find(x=>x.id===id);document.getElementById('af-title').textContent='약 수정';
+    selType(m.type);document.getElementById('af-name').value=m.name;
+    if(m.type==='pill')document.getElementById('af-dose').value=m.dose||'';
+    if(m.type==='insulin')document.getElementById('af-unit').value=m.unit;
+    m.times.forEach(t=>{document.querySelectorAll('.tslot').forEach(b=>{if(b.querySelector('.tsn').textContent===t){b.classList.add('on');selTimes.push(t);}});});
+  }else{document.getElementById('af-title').textContent='새 약 추가';}
+  renderManage();go('S-admed');
+}
+function selType(t){
+  selType_=t;
+  document.getElementById('ty-pill').classList.toggle('on',t==='pill');
+  document.getElementById('ty-ins').classList.toggle('on',t==='insulin');
+  document.getElementById('af-dose-fg').classList.toggle('hidden',t!=='pill');
+  document.getElementById('af-unit-fg').classList.toggle('hidden',t!=='insulin');
+}
+function togTS(btn,t){btn.classList.toggle('on');selTimes.includes(t)?selTimes=selTimes.filter(x=>x!==t):selTimes.push(t);}
+function stepU(d){const inp=document.getElementById('af-unit');inp.value=Math.max(1,Math.min(100,(parseInt(inp.value)||10)+d));}
+function saveMed(){
+  const name=document.getElementById('af-name').value.trim();
+  if(!selType_){alert('약 종류를 선택해주세요');return;}
+  if(!name){alert('약 이름을 입력해주세요');return;}
+  if(!selTimes.length){alert('복용 시간을 선택해주세요');return;}
+  const sorted=[...selTimes].sort((a,b)=>SLOT_ORDER.indexOf(a)-SLOT_ORDER.indexOf(b));
+  const obj={id:editId||nid++,type:selType_,name,dose:selType_==='pill'?(document.getElementById('af-dose').value.trim()||null):null,unit:selType_==='insulin'?parseInt(document.getElementById('af-unit').value):null,times:sorted};
+  meds=editId?meds.map(m=>m.id===editId?obj:m):[...meds,obj];
+  save('meds',meds);save('nid',nid);checked={};save('checked',checked);
+  autoMedAlarms();renderMedCheck();renderManage();updHomeProg();go('S-manage');
+}
+
+// ── 알람 ──
+function autoMedAlarms(){
+  const prev=load('mAlarms',[]);mAlarms=[];
+  meds.forEach(m=>{m.times.forEach(slot=>{
+    const ex=prev.find(a=>a.medId===m.id&&a.slot===slot);
+    mAlarms.push({id:'ma-'+m.id+'-'+slot.replace(/ /g,'_'),medId:m.id,medName:m.name,detail:m.type==='insulin'?m.unit+'단위':(m.dose||''),slot,icon:m.type==='insulin'?'💉':'💊',time:ex?ex.time:(DEF_TIMES[slot]||'08:00'),on:ex?ex.on:true});
+  });});
+  save('mAlarms',mAlarms);scheduleAlarms();
+}
+function renderAlarm(){
+  if(typeof Notification!=='undefined')notifPerm=Notification.permission;
+  document.getElementById('perm-banner').style.display=notifPerm==='granted'?'none':'flex';
+  document.getElementById('galarm-wrap').innerHTML=gAlarms.map(a=>`<div class="alarm-row"><div class="alarm-icon" style="background:#FFF0F0;">${a.icon}</div><div class="alarm-info"><div class="alarm-name">${a.label}</div><input class="time-inp" type="time" value="${a.time}" onchange="updGAlarmTime('${a.id}',this.value)"/></div><button class="tog ${a.on?'on':'off'}" onclick="togAlarm('g','${a.id}',this)"></button></div>`).join('');
+  const mw=document.getElementById('malarm-wrap');
+  if(!mAlarms.length){mw.innerHTML='<div class="empty-msg" style="padding:16px;">약 관리에서 약을 추가하면<br>자동으로 알람이 생성돼요</div>';return;}
+  mw.innerHTML=mAlarms.map(a=>`<div class="alarm-row"><div class="alarm-icon" style="background:${a.icon==='💉'?'var(--purple-light)':'var(--green-light)'};">${a.icon}</div><div class="alarm-info"><div class="alarm-name">${a.medName} · ${a.slot}</div><div class="alarm-sub">${a.detail}</div><input class="time-inp" type="time" value="${a.time}" onchange="updMAlarmTime('${a.id}',this.value)"/></div><button class="tog ${a.on?'on':'off'}" onclick="togAlarm('m','${a.id}',this)"></button></div>`).join('');
+}
+function togAlarm(type,id,btn){
+  btn.classList.toggle('on');btn.classList.toggle('off');const on=btn.classList.contains('on');
+  if(type==='g'){const a=gAlarms.find(x=>x.id===id);if(a)a.on=on;save('gAlarms',gAlarms);}
+  else{const a=mAlarms.find(x=>x.id===id);if(a)a.on=on;save('mAlarms',mAlarms);}
+  scheduleAlarms();
+}
+function updGAlarmTime(id,val){const a=gAlarms.find(x=>x.id===id);if(a)a.time=val;save('gAlarms',gAlarms);scheduleAlarms();}
+function updMAlarmTime(id,val){const a=mAlarms.find(x=>x.id===id);if(a)a.time=val;save('mAlarms',mAlarms);scheduleAlarms();}
+function scheduleAlarms(){
+  alarmTmrs.forEach(t=>clearTimeout(t));alarmTmrs=[];
+  [...gAlarms,...mAlarms].forEach(a=>{
+    if(!a.on)return;
+    const[hh,mm]=a.time.split(':').map(Number);const target=new Date();target.setHours(hh,mm,0,0);
+    let ms=target-Date.now();if(ms<=0)ms+=86400000;
+    if('serviceWorker' in navigator&&navigator.serviceWorker.controller){navigator.serviceWorker.controller.postMessage({type:'SCHEDULE_ALARM',id:a.id,title:a.medName?`💊 ${a.medName} 복용 시간이에요`:`🩸 ${a.label}`,body:a.medName?(a.detail?a.detail+' · ':'')+a.slot:a.label,delayMs:ms});}
+    alarmTmrs.push(setTimeout(()=>firePopup(a),ms));
+  });
+}
+function firePopup(a){
+  document.getElementById('ap-icon').textContent=a.icon||'🔔';
+  document.getElementById('ap-title').textContent=a.medName?'약 복용 시간이에요! 💊':'혈당 측정 시간이에요! 🩸';
+  document.getElementById('ap-body').textContent=a.medName?`${a.medName}${a.detail?' '+a.detail:''}\n${a.slot}`:a.label;
+  document.getElementById('alarm-overlay').classList.add('show');scheduleAlarms();
+}
+function dismissAlarm(){document.getElementById('alarm-overlay').classList.remove('show');}
+function reqPerm(){
+  if(typeof Notification==='undefined'){alert('이 브라우저는 알림을 지원하지 않아요.\n홈 화면에 추가하면 알림을 받을 수 있어요!');return;}
+  Notification.requestPermission().then(p=>{notifPerm=p;if(p==='granted')document.getElementById('perm-banner').style.display='none';else alert('알림이 거부됐어요.\n브라우저 설정 → 사이트 권한에서 허용해주세요.');});
+}
+
+// ── 통계 ──
+function setPeriod(n){
+  statPeriod=n;
+  document.getElementById('period-7').classList.toggle('on',n===7);
+  document.getElementById('period-30').classList.toggle('on',n===30);
+  renderStat();
+}
+
+function getHistoryDays(n){
+  // 최근 n일치 날짜 배열 (오늘 포함)
+  const days=[];
+  for(let i=n-1;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    days.push(dateStr(d));
+  }
+  return days;
+}
+
+function renderStat(){
+  const days=getHistoryDays(statPeriod);
+  // 오늘 데이터는 현재 상태에서
+  const allData={...history,[TODAY]:{gData:{...gData},checked:{...checked},extraLogs:[...extraLogs]}};
+
+  // 날짜별 평균 혈당
+  const dailyAvg=days.map(d=>{
+    const hd=allData[d];if(!hd||!hd.gData)return null;
+    const vals=SLOTS_META.map(s=>hd.gData[s.key]).filter(v=>v!=null);
+    return vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):null;
+  });
+
+  // 식전/식후 전체 평균
+  const beforeKeys=['mb','lb','db'],afterKeys=['ma','la','da'];
+  let beforeVals=[],afterVals=[];
+  days.forEach(d=>{
+    const hd=allData[d];if(!hd||!hd.gData)return;
+    beforeKeys.forEach(k=>{if(hd.gData[k]!=null)beforeVals.push(hd.gData[k]);});
+    afterKeys.forEach(k=>{if(hd.gData[k]!=null)afterVals.push(hd.gData[k]);});
+  });
+  const allVals=[...beforeVals,...afterVals];
+  const overallAvg=allVals.length?Math.round(allVals.reduce((a,b)=>a+b,0)/allVals.length):null;
+  const beforeAvg=beforeVals.length?Math.round(beforeVals.reduce((a,b)=>a+b,0)/beforeVals.length):null;
+  const afterAvg=afterVals.length?Math.round(afterVals.reduce((a,b)=>a+b,0)/afterVals.length):null;
+
+  // KPI
+  if(overallAvg){const st=getSt(overallAvg,true);document.getElementById('st-avg').textContent=overallAvg;document.getElementById('st-avg-sub').textContent=st.lbl;document.getElementById('st-avg-sub').className='stat-kpi-sub '+st.cls;}
+  else{document.getElementById('st-avg').textContent='—';document.getElementById('st-avg-sub').textContent='';}
+  document.getElementById('st-before').textContent=beforeAvg||'—';
+  document.getElementById('st-after').textContent=afterAvg||'—';
+
+  // 트렌드 차트
+  const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
+  const gc=isDark?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.07)';
+  const tc='#888';
+  const shortLabels=days.map(d=>{const dt=new Date(d+'T00:00:00');return`${dt.getMonth()+1}/${dt.getDate()}`;});
+
+  // 트렌드 y축 동적 범위
+  const validAvg=dailyAvg.filter(v=>v!=null);
+  const tMin=validAvg.length?Math.max(40,Math.floor((Math.min(...validAvg)-30)/20)*20):40;
+  const tMax=validAvg.length?Math.min(400,Math.ceil((Math.max(...validAvg)+30)/20)*20):280;
+  const tStep=Math.ceil((tMax-tMin)/5/10)*10||20;
+
+  if(trendChartInst){trendChartInst.destroy();trendChartInst=null;}
+  trendChartInst=new Chart(document.getElementById('st-trend-chart'),{type:'line',data:{labels:shortLabels,datasets:[
+    {label:'평균 혈당',data:dailyAvg,borderColor:'#0F6E56',borderWidth:2.5,pointBackgroundColor:dailyAvg.map(v=>v==null?'rgba(0,0,0,0)':v>180?'#D85A30':v<70?'#378ADD':'#1D9E75'),pointBorderColor:'#fff',pointBorderWidth:2,pointRadius:dailyAvg.map(v=>v!=null?6:0),tension:0.3,spanGaps:true}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label(ctx){return ctx.raw!=null?ctx.raw+' mg/dL':'데이터 없음';}}}},scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:11},maxRotation:0}},y:{min:tMin,max:tMax,grid:{color:gc},ticks:{color:tc,font:{size:11},stepSize:tStep},border:{dash:[3,3]}}}}});
+
+  // 식전/식후 비교 차트
+  const mealLabels=['아침','점심','저녁'];
+  const mealBeforeKeys=[['mb'],['lb'],['db']];
+  const mealAfterKeys=[['ma'],['la'],['da']];
+  const mealBefore=mealBeforeKeys.map(ks=>{
+    const vs=days.flatMap(d=>ks.map(k=>allData[d]?.gData?.[k]).filter(v=>v!=null));
+    return vs.length?Math.round(vs.reduce((a,b)=>a+b,0)/vs.length):null;
+  });
+  const mealAfter=mealAfterKeys.map(ks=>{
+    const vs=days.flatMap(d=>ks.map(k=>allData[d]?.gData?.[k]).filter(v=>v!=null));
+    return vs.length?Math.round(vs.reduce((a,b)=>a+b,0)/vs.length):null;
+  });
+
+  // 비교 차트 y축 동적 범위
+  const allMealVals=[...mealBefore,...mealAfter].filter(v=>v!=null);
+  const cMax=allMealVals.length?Math.min(400,Math.ceil((Math.max(...allMealVals)+30)/20)*20):280;
+  const cStep=Math.ceil(cMax/5/10)*10||20;
+
+  if(compareChartInst){compareChartInst.destroy();compareChartInst=null;}
+  compareChartInst=new Chart(document.getElementById('st-compare-chart'),{type:'bar',data:{labels:mealLabels,datasets:[
+    {label:'식전',data:mealBefore,backgroundColor:'rgba(29,158,117,0.7)',borderRadius:6,borderSkipped:false},
+    {label:'식후',data:mealAfter,backgroundColor:'rgba(83,74,183,0.7)',borderRadius:6,borderSkipped:false}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{font:{size:12},color:tc,boxWidth:12}}},scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:12}}},y:{min:0,max:cMax,grid:{color:gc},ticks:{color:tc,font:{size:11},stepSize:cStep}}}}});
+
+  // 인슐린 사용량
+  const insMap={};
+  days.forEach(d=>{
+    const hd=allData[d];if(!hd)return;
+    // 정규 인슐린 (체크된 것)
+    if(hd.checked){
+      Object.entries(hd.checked).forEach(([key,done])=>{
+        if(!done)return;
+        const medId=parseInt(key.split('-')[0]);
+        const med=meds.find(m=>m.id===medId&&m.type==='insulin');
+        if(!med)return;
+        if(!insMap[med.name])insMap[med.name]={total:0,cnt:0,type:'정규'};
+        insMap[med.name].total+=med.unit;insMap[med.name].cnt++;
+      });
+    }
+    // 추가 주사
+    if(hd.extraLogs){hd.extraLogs.forEach(l=>{
+      const n=l.name||'속효성 인슐린';
+      if(!insMap[n])insMap[n]={total:0,cnt:0,type:'추가'};
+      insMap[n].total+=l.unit;insMap[n].cnt++;
+    });}
+  });
+  const insWrap=document.getElementById('st-insulin-wrap');
+  if(!Object.keys(insMap).length){insWrap.innerHTML='<div class="empty-msg" style="padding:18px;">기록된 인슐린 데이터가 없어요</div>';}
+  else{insWrap.innerHTML=Object.entries(insMap).map(([name,d])=>`
+    <div class="ins-item">
+      <div style="font-size:22px;">💉</div>
+      <div class="ins-name">${name}<br><span style="font-size:12px;color:var(--muted);">${d.type} · ${d.cnt}회 투여</span></div>
+      <div class="ins-total">${d.total}U</div>
+    </div>`).join('');}
+
+  // 약 종류별 복용 현황
+  const medMap={};
+  days.forEach(d=>{
+    const hd=allData[d];if(!hd?.checked)return;
+    Object.entries(hd.checked).forEach(([key,done])=>{
+      if(!done)return;
+      const medId=parseInt(key.split('-')[0]);
+      const med=meds.find(m=>m.id===medId);if(!med)return;
+      if(!medMap[med.id])medMap[med.id]={name:med.name,type:med.type,dose:med.dose,unit:med.unit,cnt:0,total:days.length*med.times.length};
+      medMap[med.id].cnt++;
+    });
+  });
+  const medWrap=document.getElementById('st-med-wrap');
+  if(!Object.keys(medMap).length){medWrap.innerHTML='<div class="empty-msg" style="padding:18px;">기록된 복용 데이터가 없어요</div>';}
+  else{medWrap.innerHTML=Object.values(medMap).map(m=>{
+    const pct=m.total?Math.round(m.cnt/m.total*100):0;
+    const sub=m.type==='insulin'?m.unit+'단위':(m.dose||'');
+    return`<div class="med-stat-item">
+      <div style="font-size:22px;">${m.type==='insulin'?'💉':'💊'}</div>
+      <div class="med-stat-info">
+        <div class="med-stat-name">${m.name} ${sub?`<span style="font-size:12px;color:var(--muted);font-weight:400;">${sub}</span>`:''}</div>
+        <div style="margin-top:6px;background:var(--border);border-radius:3px;height:5px;"><div style="background:${m.type==='insulin'?'var(--purple)':'var(--green)'};width:${pct}%;height:5px;border-radius:3px;transition:width .3s;"></div></div>
+      </div>
+      <div class="med-stat-cnt">
+        <div class="med-stat-num">${m.cnt}회</div>
+        <div class="med-stat-total">${pct}% 복용</div>
+      </div>
+    </div>`;}).join('');}
+}
+
+// ── 백업 / 복원 ──
+function exportData(){
+  const backup={
+    version:1,
+    exportedAt:new Date().toISOString(),
+    meds,gAlarms,mAlarms,
+    today:{date:TODAY,gData,checked,extraLogs},
+    history,
+  };
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const d=new Date();
+  a.href=url;
+  a.download=`건강관리_백업_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function importData(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const backup=JSON.parse(ev.target.result);
+      if(!backup.version||!backup.meds){alert('올바른 백업 파일이 아니에요');return;}
+      if(!confirm('현재 모든 데이터가 백업 파일로 덮어써져요.\n계속할까요?'))return;
+      meds=backup.meds||[];save('meds',meds);
+      gAlarms=backup.gAlarms||gAlarms;save('gAlarms',gAlarms);
+      mAlarms=backup.mAlarms||[];save('mAlarms',mAlarms);
+      history=backup.history||{};save('history',history);
+      if(backup.today){
+        gData=backup.today.gData||{};save('gData',gData);
+        checked=backup.today.checked||{};save('checked',checked);
+        extraLogs=backup.today.extraLogs||[];save('extraLogs',extraLogs);
+        save('lastDay',backup.today.date||TODAY);
+      }
+      autoMedAlarms();updateHome();renderMedCheck();renderManage();renderExtraLog();renderStat();
+      alert('백업 데이터를 불러왔어요 ✓');
+    }catch(err){alert('파일을 읽는 중 오류가 발생했어요\n'+err.message);}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+// ── 초기화 ──
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').then(r=>console.log('SW',r.scope));}
+if(typeof Notification!=='undefined')notifPerm=Notification.permission;
+autoMedAlarms();updateHome();renderMedCheck();renderManage();renderExtraLog();scheduleAlarms();
+</script>
+</body>
+</html>
